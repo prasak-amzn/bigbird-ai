@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BigBird.AI — Family Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ═══════════════════════════════════════════════
+   LITTLEBIRD-INSPIRED: Warm cream + ink + amber
+   Swanky editorial tone, refined spacing
+═══════════════════════════════════════════════ */
+:root {
+  --cream:       #F8F4EE;
+  --cream2:      #F2EDE4;
+  --parchment:   #EDE7DB;
+  --ink:         #1C1917;
+  --ink2:        #44403C;
+  --ink3:        #78716C;
+  --ink4:        #A8A29E;
+  --gold:        #C9820A;
+  --gold-light:  #FEF3C7;
+  --gold-mid:    #FDE68A;
+  --gold-border: #F59E0B;
+  --sage:        #3D6B52;
+  --sage-light:  #ECFDF5;
+  --sage-border: #6EE7B7;
+  --slate:       #1E3A5F;
+  --slate-light: #EFF6FF;
+  --slate-border:#93C5FD;
+  --blush:       #BE3A5A;
+  --blush-light: #FFF1F2;
+  --blush-border:#FECDD3;
+  --white:       #FFFFFF;
+  --border:      #E7E0D8;
+  --border2:     #D6CFC6;
+  --shadow-sm:   0 1px 3px rgba(28,25,23,.06), 0 2px 8px rgba(28,25,23,.04);
+  --shadow-md:   0 4px 16px rgba(28,25,23,.08), 0 1px 4px rgba(28,25,23,.06);
+  --shadow-lg:   0 16px 48px rgba(28,25,23,.14);
+  --r:           10px;
+  --r-sm:        6px;
+  --r-lg:        16px;
+  --r-pill:      100px;
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:var(--cream); color:var(--ink); font-family:'Geist',sans-serif; font-size:14px; overflow:hidden; -webkit-font-smoothing:antialiased; }
+
+/* ════════════ SCROLLBARS ════════════ */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+
+/* ════════════════════════════════════
+   LOGIN
+════════════════════════════════════ */
+#loginScreen {
+  position:fixed; inset:0; z-index:1000;
+  background:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+}
+.login-texture {
+  position:absolute; inset:0;
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(201,130,10,.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(62,107,82,.12) 0%, transparent 50%);
+}
+.login-grid {
+  position:absolute; inset:0; opacity:.04;
+  background-image:linear-gradient(var(--cream) 1px,transparent 1px),linear-gradient(90deg,var(--cream) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.login-card {
+  background:var(--white);
+  border-radius:20px;
+  padding:44px 40px;
+  width:min(400px,92vw);
+  text-align:center;
+  box-shadow:var(--shadow-lg), 0 0 0 1px rgba(255,255,255,.08);
+  position:relative; z-index:1;
+  animation:slideUp .5s cubic-bezier(.22,1,.36,1);
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+.login-mark {
+  width:56px; height:56px; border-radius:50%;
+  background:var(--ink); margin:0 auto 16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; box-shadow:0 8px 24px rgba(28,25,23,.2);
+}
+.login-title {
+  font-family:'DM Serif Display',serif;
+  font-size:28px; color:var(--ink); margin-bottom:4px;
+}
+.login-title em { font-style:italic; color:var(--gold); }
+.login-sub { font-size:13px; color:var(--ink3); margin-bottom:28px; font-weight:300; letter-spacing:.01em; }
+
+.btn-google {
+  width:100%; padding:12px 20px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border-radius:var(--r-pill); border:1.5px solid var(--border2);
+  background:var(--white); font-family:'Geist',sans-serif;
+  font-size:14px; font-weight:500; color:var(--ink);
+  cursor:pointer; transition:all .2s; margin-bottom:10px;
+}
+.btn-google:hover { border-color:var(--ink); box-shadow:var(--shadow-sm); transform:translateY(-1px); }
+
+.divider { display:flex; align-items:center; gap:10px; color:var(--ink4); font-size:11px; margin:10px 0; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.btn-demo {
+  width:100%; padding:13px 20px;
+  border-radius:var(--r-pill); border:none;
+  background:var(--ink); font-family:'Geist',sans-serif;
+  font-size:14px; font-weight:600; color:var(--white);
+  cursor:pointer; transition:all .2s;
+}
+.btn-demo:hover { background:var(--ink2); transform:translateY(-1px); box-shadow:0 8px 20px rgba(28,25,23,.25); }
+
+.login-trust { margin-top:20px; font-size:11px; color:var(--ink4); line-height:1.6; }
+
+/* ════════════════════════════════════
+   APP SHELL
+════════════════════════════════════ */
+#app { display:none; height:100vh; flex-direction:column; }
+#app.on { display:flex; animation:fadeIn .4s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* ─── TOP NAV ─── */
+.topnav {
+  height:52px; flex-shrink:0;
+  background:var(--white); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px; gap:12px; z-index:40;
+}
+.nav-brand { display:flex; align-items:center; gap:8px; text-decoration:none; flex-shrink:0; }
+.nav-bird { width:30px; height:30px; background:var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.nav-wordmark { font-family:'DM Serif Display',serif; font-size:18px; color:var(--ink); }
+.nav-wordmark em { font-style:italic; color:var(--gold); }
+
+.nav-tabs { display:flex; gap:2px; background:var(--cream2); border-radius:var(--r-pill); padding:3px; }
+.ntab {
+  padding:5px 14px; border-radius:var(--r-pill);
+  border:none; background:none; font-family:'Geist',sans-serif;
+  font-size:13px; font-weight:500; color:var(--ink3);
+  cursor:pointer; transition:all .18s; white-space:nowrap;
+}
+.ntab.active { background:var(--white); color:var(--ink); font-weight:600; box-shadow:0 1px 4px rgba(28,25,23,.1); }
+.ntab:hover:not(.active) { color:var(--ink2); }
+
+.nav-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.parent-switcher { display:flex; background:var(--cream2); border:1px solid var(--border); border-radius:var(--r-pill); padding:2px; }
+.psw {
+  padding:5px 12px; border-radius:var(--r-pill); border:none;
+  font-family:'Geist',sans-serif; font-size:12px; font-weight:600;
+  color:var(--ink3); background:none; cursor:pointer; transition:all .18s;
+}
+.psw.active-mom { background:var(--blush); color:var(--white); }
+.psw.active-dad { background:var(--slate); color:var(--white); }
+
+.notif-wrap { position:relative; }
+.notif-btn { width:32px; height:32px; border-radius:50%; background:var(--cream2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; transition:all .18s; }
+.notif-btn:hover { background:var(--parchment); }
+.notif-pip { position:absolute; top:5px; right:5px; width:7px; height:7px; background:var(--blush); border-radius:50%; border:2px solid var(--white); }
+
+.user-pill { display:flex; align-items:center; gap:7px; padding:4px 12px 4px 5px; background:var(--cream2); border:1px solid var(--border); border-radius:var(--r-pill); cursor:pointer; transition:all .18s; }
+.user-pill:hover { border-color:var(--border2); }
+.uav { width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--white); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+.uname { font-size:13px; font-weight:500; }
+
+/* ─── MAIN LAYOUT ─── */
+.main { display:flex; flex:1; overflow:hidden; min-height:0; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width:210px; flex-shrink:0;
+  background:var(--white); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto;
+}
+.sb-pad { padding:14px 10px; }
+.sb-label { font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink4); padding:0 6px; margin-bottom:8px; }
+
+.kid-card {
+  border-radius:var(--r); padding:10px; margin-bottom:6px;
+  cursor:pointer; border:1.5px solid transparent; transition:all .18s;
+}
+.kid-card:hover:not(.active) { background:var(--cream2); }
+.kid-card.active { background:var(--gold-light); border-color:var(--gold-border); }
+.kc-name { font-size:13px; font-weight:600; display:flex; align-items:center; gap:5px; }
+.kc-sub { font-size:11px; color:var(--ink3); margin-top:2px; }
+.kc-tags { display:flex; flex-wrap:wrap; gap:3px; margin-top:6px; }
+.ktag { font-size:10px; font-weight:500; padding:2px 7px; border-radius:100px; background:var(--cream); color:var(--ink3); border:1px solid var(--border); }
+
+.sb-divider { height:1px; background:var(--border); margin:4px 10px; }
+
+.sbnav { display:flex; flex-direction:column; gap:1px; padding:6px 8px; }
+.snav-item {
+  display:flex; align-items:center; gap:8px; padding:7px 8px;
+  border-radius:var(--r-sm); font-size:13px; font-weight:500;
+  color:var(--ink2); cursor:pointer; transition:all .15s;
+}
+.snav-item:hover:not(.active) { background:var(--cream2); }
+.snav-item.active { background:var(--ink); color:var(--white); }
+.snav-item .sico { font-size:14px; width:18px; text-align:center; }
+.snav-badge { margin-left:auto; background:var(--blush); color:var(--white); font-size:9px; font-weight:700; padding:2px 6px; border-radius:100px; }
+
+.sb-score-card {
+  margin:auto 10px 12px;
+  background:var(--ink); border-radius:var(--r); padding:14px;
+}
+.ssc-label { font-size:10px; font-weight:600; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.08em; }
+.ssc-num { font-family:'DM Serif Display',serif; font-size:30px; color:var(--gold-border); margin:2px 0; }
+.ssc-sub { font-size:10px; color:rgba(255,255,255,.35); }
+.ssc-bar { height:3px; background:rgba(255,255,255,.1); border-radius:2px; margin-top:8px; overflow:hidden; }
+.ssc-fill { height:100%; background:var(--gold-border); border-radius:2px; width:87%; transition:width 1s ease; }
+
+/* ─── DASHBOARD CENTER ─── */
+.dash-center {
+  flex:1; min-width:0;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.dash-header {
+  background:var(--white); border-bottom:1px solid var(--border);
+  padding:12px 20px 0; flex-shrink:0;
+}
+.dh-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.dh-title { font-family:'DM Serif Display',serif; font-size:20px; }
+.dh-date { font-size:12px; color:var(--ink3); background:var(--cream2); border:1px solid var(--border); border-radius:var(--r-pill); padding:4px 12px; }
+
+/* Sub-tab bar */
+.subtab-bar { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:-1px; }
+.stab {
+  padding:7px 16px; border:none; background:none;
+  font-family:'Geist',sans-serif; font-size:13px; font-weight:500;
+  color:var(--ink3); cursor:pointer; transition:all .15s;
+  border-bottom:2px solid transparent; margin-bottom:-1px;
+  white-space:nowrap;
+}
+.stab:hover:not(.active) { color:var(--ink2); }
+.stab.active { color:var(--ink); border-bottom-color:var(--ink); font-weight:600; }
+
+/* Kid switcher strip */
+.kid-switcher-bar {
+  display:flex; gap:6px; padding:10px 20px;
+  background:var(--cream); border-bottom:1px solid var(--border); flex-shrink:0;
+}
+.ksb-btn {
+  padding:5px 14px; border-radius:var(--r-pill);
+  border:1.5px solid var(--border); background:var(--white);
+  font-family:'Geist',sans-serif; font-size:12px; font-weight:600;
+  color:var(--ink3); cursor:pointer; transition:all .15s;
+}
+.ksb-btn:hover:not(.active) { border-color:var(--border2); color:var(--ink); }
+.ksb-btn.active { background:var(--ink); border-color:var(--ink); color:var(--white); }
+
+/* Dash body scroll area */
+.dash-body {
+  flex:1; overflow-y:auto;
+  padding:16px 20px; display:flex; flex-direction:column; gap:12px;
+}
+
+/* Card grid */
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:960px) { .card-grid { grid-template-columns:1fr; } }
+
+/* Cards */
+.dcard {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--r); padding:14px;
+  box-shadow:var(--shadow-sm);
+}
+.dcard-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.dcard-title { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3); }
+
+/* Badges */
+.badge { font-size:10px; font-weight:600; padding:3px 9px; border-radius:var(--r-pill); }
+.badge-gold  { background:var(--gold-light);  color:var(--gold); border:1px solid var(--gold-mid); }
+.badge-sage  { background:var(--sage-light);  color:var(--sage); border:1px solid var(--sage-border); }
+.badge-slate { background:var(--slate-light); color:var(--slate); border:1px solid var(--slate-border); }
+.badge-blush { background:var(--blush-light); color:var(--blush); border:1px solid var(--blush-border); }
+.badge-ink   { background:var(--ink); color:var(--white); }
+
+/* List rows */
+.drow { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.drow:last-child { border-bottom:none; padding-bottom:0; }
+.drow-ico { font-size:16px; flex-shrink:0; margin-top:1px; }
+.drow-body { flex:1; min-width:0; }
+.drow-title { font-size:13px; font-weight:500; line-height:1.35; }
+.drow-sub { font-size:11px; color:var(--ink3); margin-top:2px; line-height:1.4; }
+.drow-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+.status-pip { width:7px; height:7px; border-radius:50%; }
+.pip-gold  { background:var(--gold-border); }
+.pip-sage  { background:var(--sage); }
+.pip-blush { background:var(--blush); }
+.pip-slate { background:var(--slate); }
+
+/* Pay buttons */
+.pay-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 11px; border-radius:var(--r-pill);
+  border:none; background:var(--ink); color:var(--white);
+  font-family:'Geist',sans-serif; font-size:11px; font-weight:600;
+  cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.pay-btn:hover { background:var(--ink2); transform:translateY(-1px); box-shadow:0 4px 12px rgba(28,25,23,.2); }
+.pay-btn.paid { background:var(--sage-light); color:var(--sage); border:1px solid var(--sage-border); cursor:default; transform:none; box-shadow:none; }
+
+.book-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 11px; border-radius:var(--r-pill);
+  border:1.5px solid var(--border2); background:var(--white); color:var(--ink2);
+  font-family:'Geist',sans-serif; font-size:11px; font-weight:600;
+  cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.book-btn:hover { border-color:var(--ink); color:var(--ink); transform:translateY(-1px); }
+
+/* Progress bars */
+.prog-item { padding:8px 0; border-bottom:1px solid var(--border); }
+.prog-item:last-child { border-bottom:none; }
+.prog-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+.prog-name { font-size:13px; font-weight:500; }
+.prog-pct { font-size:11px; color:var(--ink3); font-weight:600; }
+.prog-track { height:6px; border-radius:3px; background:var(--cream2); overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; transition:width 1s cubic-bezier(.22,1,.36,1); }
+.pf-gold  { background:var(--gold-border); }
+.pf-sage  { background:var(--sage); }
+.pf-slate { background:var(--slate); }
+.pf-blush { background:var(--blush); }
+
+/* Tip card */
+.tip-card {
+  background:var(--gold-light); border:1px solid var(--gold-mid);
+  border-radius:var(--r); padding:12px 14px;
+  font-size:12px; color:var(--ink2); line-height:1.55;
+}
+.tip-card strong { color:var(--gold); }
+
+/* Alert card */
+.alert-card {
+  background:var(--blush-light); border:1px solid var(--blush-border);
+  border-left:3px solid var(--blush);
+  border-radius:var(--r); padding:12px 14px;
+  font-size:12px; color:var(--ink2); line-height:1.55;
+}
+
+/* Calendar grid */
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+.cal-day { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:10px; min-height:110px; }
+.cal-day.today { background:var(--ink); border-color:var(--ink); }
+.cal-day-label { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; color:var(--ink3); }
+.cal-day.today .cal-day-label { color:var(--gold-border); }
+.cal-evt { font-size:10px; font-weight:500; padding:3px 6px; border-radius:4px; margin-bottom:3px; line-height:1.3; }
+.cevt-gold  { background:var(--gold-light);  color:var(--gold); }
+.cevt-slate { background:var(--slate-light); color:var(--slate); }
+.cevt-sage  { background:var(--sage-light);  color:var(--sage); }
+.cevt-blush { background:var(--blush-light); color:var(--blush); }
+.cal-day.today .cal-evt { background:rgba(255,255,255,.1); color:rgba(255,255,255,.9); }
+
+/* ─── CHAT SIDEBAR (compact right panel) ─── */
+.chat-panel {
+  width:300px; flex-shrink:0;
+  background:var(--white); border-left:1px solid var(--border);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.chat-hdr {
+  padding:12px 14px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+}
+.chat-hdr-left h4 { font-family:'DM Serif Display',serif; font-size:16px; }
+.chat-hdr-left .sub { font-size:11px; color:var(--ink3); margin-top:1px; }
+.live-badge { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--sage); font-weight:600; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--sage); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.5)} }
+
+.api-bar {
+  margin:8px 12px 0;
+  padding:8px 10px; background:var(--gold-light); border:1px solid var(--gold-mid);
+  border-radius:var(--r-sm); font-size:11px; color:var(--ink2); line-height:1.5;
+}
+.api-input-row { display:flex; gap:6px; margin-top:6px; align-items:center; }
+.api-key-in {
+  flex:1; padding:5px 9px; border-radius:var(--r-sm);
+  border:1px solid var(--gold-border); font-size:11px; font-family:'Geist',sans-serif;
+  background:var(--white); outline:none; color:var(--ink); min-width:0;
+}
+.api-key-in:focus { border-color:var(--gold); }
+.api-save-btn {
+  padding:5px 10px; border-radius:var(--r-sm); border:none;
+  background:var(--gold); color:var(--white); font-size:11px; font-weight:600;
+  cursor:pointer; font-family:'Geist',sans-serif; white-space:nowrap;
+}
+
+.quick-chips {
+  padding:8px 10px; display:flex; gap:5px; flex-wrap:wrap;
+  border-bottom:1px solid var(--border); background:var(--cream); flex-shrink:0;
+}
+.chip {
+  padding:4px 10px; border-radius:var(--r-pill);
+  border:1px solid var(--border); background:var(--white);
+  font-size:11px; color:var(--ink2); cursor:pointer; transition:all .15s;
+  font-family:'Geist',sans-serif; white-space:nowrap;
+}
+.chip:hover { border-color:var(--ink); color:var(--ink); background:var(--cream2); }
+
+.chat-msgs { flex:1; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+
+.msg { display:flex; gap:7px; align-items:flex-start; }
+.msg.user-msg { flex-direction:row-reverse; }
+.msg-av { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.av-bird { background:var(--ink); }
+.av-mom  { background:var(--blush); color:var(--white); font-weight:700; font-size:10px; }
+.av-dad  { background:var(--slate); color:var(--white); font-weight:700; font-size:10px; }
+.msg-inner { max-width:85%; }
+.bubble { padding:9px 12px; border-radius:12px; font-size:12.5px; line-height:1.6; }
+.bubble.bird-bub { background:var(--cream2); border:1px solid var(--border); border-bottom-left-radius:3px; color:var(--ink); }
+.bubble.user-bub { background:var(--ink); color:var(--white); border-bottom-right-radius:3px; }
+.msg-time { font-size:9px; color:var(--ink4); margin-top:3px; }
+.user-msg .msg-time { text-align:right; }
+
+.typing { display:flex; gap:4px; padding:8px 12px; align-items:center; }
+.typing span { width:6px; height:6px; border-radius:50%; background:var(--ink3); animation:boing 1.2s infinite; }
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes boing { 0%,60%,100%{transform:none;opacity:.35} 30%{transform:translateY(-5px);opacity:1} }
+
+.chat-input-bar {
+  padding:10px 12px; border-top:1px solid var(--border);
+  display:flex; gap:6px; align-items:center; flex-shrink:0;
+  background:var(--white);
+}
+.chat-in {
+  flex:1; padding:9px 14px; border-radius:var(--r-pill);
+  border:1.5px solid var(--border); font-family:'Geist',sans-serif;
+  font-size:12.5px; outline:none; background:var(--cream);
+  transition:border-color .2s, background .2s;
+}
+.chat-in:focus { border-color:var(--ink); background:var(--white); }
+.send-btn {
+  width:34px; height:34px; border-radius:50%;
+  background:var(--ink); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; transition:all .2s; flex-shrink:0;
+}
+.send-btn:hover { background:var(--ink2); transform:scale(1.05); }
+
+/* ─── PARENT STRIP ─── */
+.parent-strip {
+  background:var(--white); border-top:1px solid var(--border);
+  display:flex; gap:10px; padding:10px 16px; flex-shrink:0;
+}
+.pstrip-card { flex:1; border-radius:var(--r-sm); padding:10px 12px; }
+.pstrip-card.mom { background:var(--blush-light); border:1px solid var(--blush-border); }
+.pstrip-card.dad { background:var(--slate-light); border:1px solid var(--slate-border); }
+.ps-hdr { display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+.ps-av { width:22px; height:22px; border-radius:50%; color:var(--white); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+.ps-av.mom { background:var(--blush); }
+.ps-av.dad { background:var(--slate); }
+.ps-name { font-size:12px; font-weight:700; }
+.ps-name.mom { color:var(--blush); }
+.ps-name.dad { color:var(--slate); }
+.ps-items { display:flex; flex-direction:column; gap:4px; }
+.ps-item { display:flex; align-items:flex-start; gap:5px; font-size:11px; line-height:1.4; }
+.ps-urgent { font-weight:600; color:var(--blush); }
+
+/* ════════════════════════════════════
+   PAYMENT MODAL
+════════════════════════════════════ */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:500;
+  background:rgba(28,25,23,.5); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.pay-modal {
+  background:var(--white); border-radius:20px; padding:32px 28px;
+  width:min(360px,92vw); text-align:center;
+  box-shadow:var(--shadow-lg); animation:slideUp .3s ease;
+  position:relative;
+}
+.modal-close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:18px; color:var(--ink3); cursor:pointer; }
+.modal-emoji { font-size:36px; margin-bottom:8px; }
+.modal-title { font-family:'DM Serif Display',serif; font-size:22px; margin-bottom:4px; }
+.modal-amount { font-family:'DM Serif Display',serif; font-size:44px; color:var(--gold); margin:12px 0; }
+.modal-desc { font-size:13px; color:var(--ink3); margin-bottom:20px; line-height:1.5; }
+.modal-card-row {
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  background:var(--cream2); border:1px solid var(--border); border-radius:var(--r);
+  font-size:13px; color:var(--ink2); margin-bottom:16px;
+}
+.modal-pay-btn {
+  width:100%; padding:14px; border-radius:var(--r-pill); border:none;
+  background:var(--ink); color:var(--white); font-family:'Geist',sans-serif;
+  font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; margin-bottom:8px;
+}
+.modal-pay-btn:hover { background:var(--ink2); }
+.modal-cancel { width:100%; padding:11px; border-radius:var(--r-pill); border:1.5px solid var(--border); background:none; font-family:'Geist',sans-serif; font-size:13px; color:var(--ink2); cursor:pointer; }
+
+/* ════════════ TAB PANES ════════════ */
+.tab-pane { display:none; flex-direction:column; flex:1; overflow:hidden; min-height:0; }
+.tab-pane.active { display:flex; }
+</style>
+</head>
+<body>
+
+<!-- ════════════ LOGIN ════════════ -->
+<div id="loginScreen">
+  <div class="login-texture"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-mark">🐦</div>
+    <div class="login-title">Big<em>Bird</em>.AI</div>
+    <div class="login-sub">Your family's intelligent command center</div>
+
+    <!-- Real Google Sign-In button rendered by GSI -->
+    <div id="g_id_onload"
+      data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+      data-callback="onGoogleToken"
+      data-auto_prompt="false">
+    </div>
+    <button class="btn-google" id="gSignInBtn" onclick="triggerGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="divider">or try the demo</div>
+    <button class="btn-demo" onclick="launchDemo()">🐦 Launch Demo — Sharma Family</button>
+    <div class="login-trust">Your family data is end-to-end encrypted and never sold or used for AI training.</div>
+  </div>
+</div>
+
+<!-- ════════════ APP ════════════ -->
+<div id="app">
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <a href="#" class="nav-brand">
+      <div class="nav-bird">🐦</div>
+      <div class="nav-wordmark">Big<em>Bird</em>.AI</div>
+    </a>
+
+    <div class="nav-tabs" id="mainTabs">
+      <button class="ntab active" data-pane="dashboard">Dashboard</button>
+      <button class="ntab" data-pane="calendar">Calendar</button>
+      <button class="ntab" data-pane="goals">Goals</button>
+      <button class="ntab" data-pane="payments">Payments</button>
+      <button class="ntab" data-pane="health">Health</button>
+    </div>
+
+    <div class="nav-right">
+      <div class="parent-switcher">
+        <button class="psw active-mom" id="pswMom" onclick="setParent('mom')">👩 Priya</button>
+        <button class="psw" id="pswDad" onclick="setParent('dad')">👨 Raj</button>
+      </div>
+      <div class="notif-wrap">
+        <div class="notif-btn" onclick="triggerNotif()">🔔</div>
+        <div class="notif-pip" id="notifPip"></div>
+      </div>
+      <div class="user-pill">
+        <div class="uav" id="userAv">P</div>
+        <span class="uname" id="userName">Priya S.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-pad">
+        <div class="sb-label">Kids</div>
+        <div class="kid-card active" id="kcAva" onclick="switchKid('ava')">
+          <div class="kc-name">🧒 Ava Sharma</div>
+          <div class="kc-sub">Age 9 · 4th Grade</div>
+          <div class="kc-tags"><span class="ktag">⚽ Soccer</span><span class="ktag">🎨 Art</span><span class="ktag">🥜 Nut allergy</span></div>
+        </div>
+        <div class="kid-card" id="kcLiam" onclick="switchKid('liam')">
+          <div class="kc-name">👦 Liam Sharma</div>
+          <div class="kc-sub">Age 6 · 1st Grade</div>
+          <div class="kc-tags"><span class="ktag">🎹 Piano</span><span class="ktag">🏊 Swim</span><span class="ktag">💊 Asthma</span></div>
+        </div>
+      </div>
+
+      <div class="sb-divider"></div>
+      <div class="sbnav">
+        <div class="snav-item active" onclick="navClick(this,'dashboard')"><span class="sico">🏠</span>Overview</div>
+        <div class="snav-item" onclick="navClick(this,'calendar')"><span class="sico">📅</span>Schedule<span class="snav-badge">3</span></div>
+        <div class="snav-item" onclick="navClick(this,'goals')"><span class="sico">🎯</span>Goals</div>
+        <div class="snav-item" onclick="navClick(this,'payments')"><span class="sico">💳</span>Payments<span class="snav-badge">2</span></div>
+        <div class="snav-item" onclick="navClick(this,'health')"><span class="sico">🏥</span>Health</div>
+        <div class="snav-item" onclick="navClick(this,'dashboard')"><span class="sico">📚</span>Homework</div>
+        <div class="snav-item" onclick="navClick(this,'dashboard')"><span class="sico">⚙️</span>Settings</div>
+      </div>
+
+      <div class="sb-score-card">
+        <div class="ssc-label">Family Score</div>
+        <div class="ssc-num">87</div>
+        <div class="ssc-sub">↑ 6 pts · this week</div>
+        <div class="ssc-bar"><div class="ssc-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- ── CENTER DASHBOARD ── -->
+    <div class="dash-center">
+
+      <!-- PANE: DASHBOARD -->
+      <div class="tab-pane active" id="pane-dashboard">
+        <div class="dash-header">
+          <div class="dh-top">
+            <div class="dh-title" id="dashTitle">Ava's Dashboard</div>
+            <span class="dh-date">Fri · Feb 20, 2026</span>
+          </div>
+          <div class="subtab-bar" id="dashSubtabs">
+            <button class="stab active" data-sub="today">Today</button>
+            <button class="stab" data-sub="week">This Week</button>
+            <button class="stab" data-sub="homework">Homework</button>
+            <button class="stab" data-sub="activities">Activities</button>
+          </div>
+        </div>
+        <div class="kid-switcher-bar">
+          <button class="ksb-btn active" id="ksAva" onclick="switchKid('ava')">🧒 Ava</button>
+          <button class="ksb-btn" id="ksLiam" onclick="switchKid('liam')">👦 Liam</button>
+          <button class="ksb-btn" id="ksFamily" onclick="switchKid('family')">👨‍👩‍👧‍👦 Family</button>
+        </div>
+        <div class="dash-body" id="dashBody"></div>
+      </div>
+
+      <!-- PANE: CALENDAR -->
+      <div class="tab-pane" id="pane-calendar">
+        <div class="dash-header">
+          <div class="dh-top">
+            <div class="dh-title">Family Calendar</div>
+            <span class="dh-date">Week of Feb 20</span>
+          </div>
+          <div class="subtab-bar" id="calSubtabs">
+            <button class="stab active" data-sub="week">Week</button>
+            <button class="stab" data-sub="month">Month</button>
+            <button class="stab" data-sub="agenda">Agenda</button>
+          </div>
+        </div>
+        <div class="dash-body" id="calBody"></div>
+      </div>
+
+      <!-- PANE: GOALS -->
+      <div class="tab-pane" id="pane-goals">
+        <div class="dash-header">
+          <div class="dh-top">
+            <div class="dh-title">Growth Goals</div>
+            <span class="dh-date">Q1 · 2026</span>
+          </div>
+          <div class="subtab-bar" id="goalsSubtabs">
+            <button class="stab active" data-sub="academic">Academic</button>
+            <button class="stab" data-sub="character">Character</button>
+            <button class="stab" data-sub="physical">Physical</button>
+            <button class="stab" data-sub="family">Family</button>
+          </div>
+        </div>
+        <div class="kid-switcher-bar">
+          <button class="ksb-btn active" id="gkAva" onclick="switchGoalKid('ava')">🧒 Ava</button>
+          <button class="ksb-btn" id="gkLiam" onclick="switchGoalKid('liam')">👦 Liam</button>
+          <button class="ksb-btn" id="gkAll" onclick="switchGoalKid('all')">👨‍👩‍👧‍👦 Both</button>
+        </div>
+        <div class="dash-body" id="goalsBody"></div>
+      </div>
+
+      <!-- PANE: PAYMENTS -->
+      <div class="tab-pane" id="pane-payments">
+        <div class="dash-header">
+          <div class="dh-top">
+            <div class="dh-title">Family Payments</div>
+            <span class="badge badge-blush" style="font-size:12px;padding:5px 12px;">$300 outstanding</span>
+          </div>
+          <div class="subtab-bar" id="paymentsSubtabs">
+            <button class="stab active" data-sub="pending">Pending</button>
+            <button class="stab" data-sub="history">History</button>
+            <button class="stab" data-sub="budget">Budget</button>
+          </div>
+        </div>
+        <div class="dash-body" id="paymentsBody"></div>
+      </div>
+
+      <!-- PANE: HEALTH -->
+      <div class="tab-pane" id="pane-health">
+        <div class="dash-header">
+          <div class="dh-top">
+            <div class="dh-title">Health Tracker</div>
+            <span class="dh-date">Feb 2026</span>
+          </div>
+          <div class="subtab-bar" id="healthSubtabs">
+            <button class="stab active" data-sub="overview">Overview</button>
+            <button class="stab" data-sub="medications">Medications</button>
+            <button class="stab" data-sub="appointments">Appointments</button>
+          </div>
+        </div>
+        <div class="dash-body" id="healthBody"></div>
+      </div>
+
+    </div><!-- /dash-center -->
+
+    <!-- ── CHAT PANEL (compact right) ── -->
+    <div class="chat-panel">
+      <div class="chat-hdr">
+        <div class="chat-hdr-left">
+          <h4>BigBird Agent</h4>
+          <div class="sub" id="chatSub">Claude-powered · Priya's view</div>
+        </div>
+        <div class="live-badge"><div class="live-dot"></div>Live</div>
+      </div>
+
+      <!-- API Key entry (shown when no key stored) -->
+      <div class="api-bar" id="apiBar" style="display:none">
+        ⚡ <strong>Connect Claude AI</strong> — add your Anthropic API key for smart responses.
+        <div class="api-input-row">
+          <input class="api-key-in" id="apiKeyIn" type="password" placeholder="sk-ant-..." />
+          <button class="api-save-btn" onclick="saveKey()">Save</button>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        <div class="chip" onclick="sendChip(this)">📅 This week</div>
+        <div class="chip" onclick="sendChip(this)">📚 Homework</div>
+        <div class="chip" onclick="sendChip(this)">🏥 Checkup</div>
+        <div class="chip" onclick="sendChip(this)">⚠️ Conflicts</div>
+        <div class="chip" onclick="sendChip(this)">💳 Payments</div>
+      </div>
+
+      <div class="chat-msgs" id="chatMsgs"></div>
+
+      <div class="chat-input-bar">
+        <input class="chat-in" id="chatInput" placeholder="Ask BigBird anything…" onkeydown="if(event.key==='Enter')doSend()" />
+        <button class="send-btn" onclick="doSend()">➤</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- PARENT STRIP -->
+  <div class="parent-strip">
+    <div class="pstrip-card mom">
+      <div class="ps-hdr">
+        <div class="ps-av mom">P</div>
+        <div>
+          <div class="ps-name mom">Priya's Actions</div>
+          <div style="font-size:10px;color:var(--blush);opacity:.7">3 items today</div>
+        </div>
+      </div>
+      <div class="ps-items">
+        <div class="ps-item"><span>⚽</span><span class="ps-urgent">Pay soccer signup by 5pm</span>&nbsp;<button class="pay-btn" style="padding:3px 9px;font-size:10px" onclick="openPay('Soccer Signup','$95','Ava Spring Soccer · Lincoln Youth Soccer','⚽','ps-pay1')">Pay $95</button></div>
+        <div class="ps-item"><span>🎨</span><span>Pick up Ava · Art Club 4:30pm</span></div>
+        <div class="ps-item"><span>📚</span><span>Science Fair help tonight</span></div>
+      </div>
+    </div>
+    <div class="pstrip-card dad">
+      <div class="ps-hdr">
+        <div class="ps-av dad">R</div>
+        <div>
+          <div class="ps-name dad">Raj's Actions</div>
+          <div style="font-size:10px;color:var(--slate);opacity:.7">2 items today</div>
+        </div>
+      </div>
+      <div class="ps-items">
+        <div class="ps-item"><span>🎹</span><span>Liam piano drop-off 3:00pm</span></div>
+        <div class="ps-item"><span>🏥</span><span>Book Liam checkup · Dr. Patel</span>&nbsp;<button class="book-btn" style="padding:3px 9px;font-size:10px" onclick="handleBooking()">📅 Book</button></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payOverlay" onclick="if(event.target===this)closePay()">
+  <div class="pay-modal">
+    <button class="modal-close" onclick="closePay()">✕</button>
+    <div class="modal-emoji" id="mEmoji">💳</div>
+    <div class="modal-title" id="mTitle">Confirm Payment</div>
+    <div class="modal-amount" id="mAmount">$95</div>
+    <div class="modal-desc" id="mDesc">Activity fee</div>
+    <div class="modal-card-row">💳 &nbsp;Visa ending in <strong>4821</strong> &nbsp;·&nbsp; Saved card</div>
+    <button class="modal-pay-btn" id="mPayBtn">Pay Now</button>
+    <button class="modal-cancel" onclick="closePay()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let S = {
+  kid: 'ava',
+  goalKid: 'ava',
+  parent: 'mom',
+  dashSub: 'today',
+  goalSub: 'academic',
+  apiKey: localStorage.getItem('bb_key') || '',
+  chatHistory: [],
+  currentPayId: '',
+};
+
+// ─── GOOGLE AUTH ────────────────────────────
+function triggerGoogle() {
+  if (typeof google !== 'undefined') {
+    google.accounts.id.initialize({
+      client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+      callback: onGoogleToken
+    });
+    google.accounts.id.prompt();
+  } else {
+    // GSI lib not loaded (no real client ID configured) — fall to demo
+    launchDemo();
+  }
+}
+
+function onGoogleToken(resp) {
+  try {
+    const p = JSON.parse(atob(resp.credential.split('.')[1]));
+    bootApp(p.name || 'Parent', (p.name||'P')[0].toUpperCase(), p.picture);
+  } catch(e) { launchDemo(); }
+}
+
+function launchDemo() { bootApp('Priya Sharma', 'P'); }
+
+function bootApp(name, initial) {
+  const ls = document.getElementById('loginScreen');
+  ls.style.transition = 'opacity .35s'; ls.style.opacity = '0';
+  setTimeout(() => {
+    ls.style.display = 'none';
+    const app = document.getElementById('app');
+    app.classList.add('on');
+    document.getElementById('userName').textContent = name.split(' ')[0] + ' S.';
+    document.getElementById('userAv').textContent = initial;
+    init();
+  }, 350);
+}
+
+// ─── INIT ───────────────────────────────────
+function init() {
+  wireMainTabs();
+  wireSubtabs('dashSubtabs',   sub => { S.dashSub = sub; renderDash(); });
+  wireSubtabs('calSubtabs',    sub => { renderCal(sub); });
+  wireSubtabs('goalsSubtabs',  sub => { S.goalSub = sub; renderGoals(); });
+  wireSubtabs('paymentsSubtabs', sub => { renderPayments(sub); });
+  wireSubtabs('healthSubtabs', sub => { renderHealth(sub); });
+  renderDash();
+  renderCal('week');
+  renderGoals();
+  renderPayments('pending');
+  renderHealth('overview');
+  if (!S.apiKey) document.getElementById('apiBar').style.display = 'block';
+  addBotMsg(getBriefing());
+}
+
+function wireMainTabs() {
+  document.querySelectorAll('#mainTabs .ntab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#mainTabs .ntab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('pane-' + btn.dataset.pane)?.classList.add('active');
+    };
+  });
+}
+
+function wireSubtabs(containerId, cb) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.querySelectorAll('.stab').forEach(btn => {
+    btn.onclick = () => {
+      el.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.sub);
+    };
+  });
+}
+
+function navClick(el, pane) {
+  document.querySelectorAll('.snav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#mainTabs .ntab').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + pane)?.classList.add('active');
+}
+
+// ─── KID + PARENT SWITCHES ─────────────────
+function switchKid(kid) {
+  S.kid = kid;
+  ['Ava','Liam','Family'].forEach(k => {
+    const btn = document.getElementById('ks' + k);
+    if (btn) btn.classList.toggle('active', k.toLowerCase() === kid);
+    const kc = document.getElementById('kc' + k);
+    if (kc) kc.classList.toggle('active', k.toLowerCase() === kid);
+  });
+  document.getElementById('dashTitle').textContent =
+    kid === 'family' ? 'Family Dashboard' : (kid === 'ava' ? "Ava's Dashboard" : "Liam's Dashboard");
+  renderDash();
+}
+
+function switchGoalKid(kid) {
+  S.goalKid = kid;
+  ['Ava','Liam','All'].forEach(k => {
+    const btn = document.getElementById('gk' + k);
+    if (btn) btn.classList.toggle('active', k.toLowerCase() === kid);
+  });
+  renderGoals();
+}
+
+function setParent(who) {
+  S.parent = who;
+  document.getElementById('pswMom').className = 'psw' + (who==='mom'?' active-mom':'');
+  document.getElementById('pswDad').className = 'psw' + (who==='dad'?' active-dad':'');
+  document.getElementById('userAv').textContent = who === 'mom' ? 'P' : 'R';
+  document.getElementById('userName').textContent = who === 'mom' ? 'Priya S.' : 'Raj S.';
+  document.getElementById('chatSub').textContent = `Claude-powered · ${who==='mom'?'Priya':'Raj'}'s view`;
+  addBotMsg(who === 'dad'
+    ? "👨 Switched to Raj's view. Your priorities: drop Liam at piano 3pm, and book the overdue checkup with Dr. Patel."
+    : "👩 Switched to Priya's view. Reminder: soccer signup closes TODAY at 5pm — $95 due.");
+}
+
+// ─── API KEY ────────────────────────────────
+function saveKey() {
+  const k = document.getElementById('apiKeyIn').value.trim();
+  if (k.startsWith('sk-ant-')) {
+    S.apiKey = k;
+    localStorage.setItem('bb_key', k);
+    document.getElementById('apiBar').style.display = 'none';
+    addBotMsg('✅ Claude API connected! I can now give you smart, contextual answers about your family.');
+  } else {
+    document.getElementById('apiKeyIn').style.borderColor = 'var(--blush)';
+  }
+}
+
+// ─── RENDER HELPERS ─────────────────────────
+function card(title, badge, badgeCls, html) {
+  return `<div class="dcard">
+    <div class="dcard-head"><div class="dcard-title">${title}</div><span class="badge ${badgeCls}">${badge}</span></div>
+    ${html}</div>`;
+}
+
+function row(ico, title, sub, pipCls, right='') {
+  return `<div class="drow">
+    <div class="drow-ico">${ico}</div>
+    <div class="drow-body"><div class="drow-title">${title}</div><div class="drow-sub">${sub}</div></div>
+    <div class="drow-right">${right}<div class="status-pip ${pipCls}"></div></div>
+  </div>`;
+}
+
+function payBtn(label, amount, desc, emoji, id) {
+  return `<button class="pay-btn" id="${id}" onclick="openPay('${label}','${amount}','${desc}','${emoji}','${id}')">💳 ${amount}</button>`;
+}
+
+function prog(name, pct, cls) {
+  return `<div class="prog-item">
+    <div class="prog-label"><span class="prog-name">${name}</span><span class="prog-pct">${pct}</span></div>
+    <div class="prog-track"><div class="prog-fill ${cls}" style="width:${pct}"></div></div>
+  </div>`;
+}
+
+// ─── DASHBOARD ─────────────────────────────
+function renderDash() {
+  const el = document.getElementById('dashBody'); if(!el) return;
+  const sub = S.dashSub; const kid = S.kid;
+  if (kid === 'family') { el.innerHTML = renderFamilyDash(sub); return; }
+  const isAva = kid === 'ava';
+
+  if (sub === 'today') el.innerHTML = isAva ? renderAvaToday() : renderLiamToday();
+  else if (sub === 'week') el.innerHTML = renderWeek();
+  else if (sub === 'homework') el.innerHTML = renderHomework(kid);
+  else if (sub === 'activities') el.innerHTML = renderActivities(kid);
+}
+
+function renderAvaToday() { return `<div class="card-grid">` +
+  card('📚 Homework', '2 pending', 'badge-gold', 
+    row('📖','Reading Log — Week 7','5/5 days ✅ New streak record!','pip-sage') +
+    row('🔬','Science Fair Project','Due Mon · board not started · 40%','pip-gold', payBtn('Supplies','$25','Art supplies for Science Fair','🎨','pd-sup')) +
+    row('📝','Social Studies Ch.4','Not logged yet','pip-blush') +
+    row('➗','Math Worksheet','Complete ✅','pip-sage')
+  ) +
+  card('⚽ Activities', 'Today', 'badge-slate',
+    row('⚽','Soccer Playoff','Sat 1:30pm · Riverside Field · ⚠️ conflict!','pip-gold', payBtn('Signup','$95','Ava Spring Soccer · Lincoln Youth Soccer','⚽','pd-soc')) +
+    row('🎨','Art Club','Today 3:30–4:30pm · Room 12','pip-slate') +
+    row('🏆','Team Ranking','3rd in division · 7W 2L 1D','pip-sage')
+  ) + `</div>` +
+  `<div class="alert-card">🔴 <strong>Urgent:</strong> Soccer signup closes TODAY at 5:00pm — $95 required. ${payBtn('Pay now','$95','Ava Spring Soccer Signup · Lincoln Youth Soccer','⚽','pd-soc2')} </div>`;
+}
+
+function renderLiamToday() { return `<div class="card-grid">` +
+  card('📚 Homework', 'Light week', 'badge-sage',
+    row('📖','Reading Practice','15 min/day · 4/5 days this week','pip-gold') +
+    row('✏️','Handwriting Worksheet','Complete ✅','pip-sage') +
+    row('🔢','Number Bonds','Teacher: great progress!','pip-sage')
+  ) +
+  card('🎹 Activities', 'Recital Sat!', 'badge-gold',
+    row('🎹','Piano Recital','Sat 2:30pm · Community Hall','pip-gold', payBtn('Lesson','$120','Piano lesson · Ms. Chen Feb','🎹','pd-pia')) +
+    row('🏊','Swim Class','Wed complete · next Wed','pip-sage', payBtn('Swim','$85','Monthly swim · Lincoln Aquatics','🏊','pd-swm')) +
+    row('🎵','Practice Streak','6/7 days this week 🎉','pip-sage')
+  ) + `</div>` +
+  `<div class="alert-card">🏥 <strong>Health alert:</strong> Liam's 6-month checkup is overdue — Dr. Patel has Tue Feb 24 at 10am open. <button class="book-btn" onclick="handleBooking()">📅 Book it</button></div>`;
+}
+
+function renderFamilyDash(sub) { return
+  card('📅 Today · Feb 20', 'Family', 'badge-ink',
+    row('🎹','Liam Piano','3:00–4:00pm · 5 Maple St','pip-slate') +
+    row('🎨','Ava Art Club','3:30–4:30pm · School Room 12','pip-gold') +
+    row('⚽','Soccer signup','Closes 5pm TODAY','pip-blush', payBtn('Pay','$95','Ava Spring Soccer Signup','⚽','pf-s1')) +
+    row('🍽️','Family Dinner','6:30pm · Home','pip-sage') +
+    row('📚','Ava Science Fair','7:30pm · Board not started','pip-gold')
+  ) + `<div class="card-grid">` +
+  card('⚠️ Family Alerts', '3 items', 'badge-blush',
+    row('🔴','Soccer signup TODAY 5pm','$95 · Priya to handle','pip-blush', payBtn('Pay','$95','Spring Soccer','⚽','pf-s2')) +
+    row('⚠️','Saturday conflict','Piano 2:30 ↔ Soccer 1:30 — need split plan','pip-gold') +
+    row('🏥','Liam checkup overdue','Book Tue 10am · Dr. Patel','pip-blush', `<button class="book-btn" onclick="handleBooking()">📅 Book</button>`)
+  ) +
+  card('💳 Outstanding', '$300', 'badge-blush',
+    row('⚽','Soccer $95','Due TODAY','pip-blush', payBtn('Pay','$95','Soccer signup','⚽','pf-s3')) +
+    row('🎹','Piano $120','Due Feb 28','pip-gold', payBtn('Pay','$120','Piano lesson','🎹','pf-p1')) +
+    row('🏊','Swim $85','Due Mar 1','pip-gold', payBtn('Pay','$85','Swim class','🏊','pf-sw1'))
+  ) + `</div>`;
+}
+
+function renderWeek() {
+  return card('📅 This Week · Feb 20–26', 'Schedule', 'badge-slate',
+    row('📅','Fri Feb 20','Art Club + Piano + ⚠️ Soccer signup 5pm!','pip-blush', payBtn('Soccer','$95','Soccer signup','⚽','pw-s1')) +
+    row('📅','Sat Feb 21','⚠️ Soccer Playoff 1:30 vs Piano Recital 2:30','pip-blush') +
+    row('📅','Sun Feb 22','Grandma dinner 5pm','pip-sage') +
+    row('📅','Mon Feb 23','Ava Science Fair due + Liam Swim 4pm','pip-gold') +
+    row('📅','Tue Feb 24','Liam checkup 10am (book now!)','pip-blush', `<button class="book-btn" onclick="handleBooking()">📅 Book</button>`) +
+    row('📅','Wed Feb 25','Swim class + Piano lesson','pip-slate')
+  ) + card('💳 Payments Due This Week', '$300 total', 'badge-blush',
+    row('🔴','Soccer Spring signup','$95 · Due TODAY 5pm','pip-blush', payBtn('Pay now','$95','Soccer signup','⚽','pw-s2')) +
+    row('🟡','Piano lesson Feb','$120 · Due Feb 28','pip-gold', payBtn('Pay','$120','Piano lesson','🎹','pw-p1')) +
+    row('🟡','Swim class monthly','$85 · Due Mar 1','pip-gold', payBtn('Pay','$85','Swim class','🏊','pw-sw1')) +
+    row('🟢','Art supplies','$25 · Due Mar 1','pip-slate', payBtn('Pay','$25','Art supplies','🎨','pw-a1'))
+  );
+}
+
+function renderHomework(kid) {
+  const isAva = kid === 'ava';
+  return card(isAva ? '📚 Ava · Homework' : '📚 Liam · Homework', 'This week', 'badge-gold',
+    isAva
+      ? row('📖','Reading Log','5/5 days ✅ Streak record!','pip-sage') +
+        row('🔬','Science Fair Project','Due Monday · 40% done — board not started','pip-gold', payBtn('Supplies $25','$25','Art supplies','🎨','hw-a1')) +
+        row('📝','Social Studies Ch.4','Not logged yet · due tomorrow','pip-blush') +
+        row('➗','Math Worksheet','Complete ✅','pip-sage')
+      : row('📖','Reading Practice','4/5 days · 15 min/day','pip-gold') +
+        row('✏️','Handwriting Worksheet','Complete ✅','pip-sage') +
+        row('🔢','Number Bonds','Great progress per teacher','pip-sage')
+  );
+}
+
+function renderActivities(kid) {
+  const isAva = kid === 'ava';
+  return `<div class="card-grid">` + (isAva
+    ? card('⚽ Soccer', 'Lincoln Lightning', 'badge-gold',
+        row('📋','Season record','7W–2L–1D · 3rd in division','pip-sage') +
+        row('📅','Playoff','Sat Feb 21 1:30pm · Riverside Field','pip-gold', payBtn('Signup','$95','Spring Soccer Signup','⚽','ac-s1')) +
+        row('👟','Equipment','Cleats + shin guards ✅','pip-sage')
+      ) +
+      card('🎨 Art Club', 'Room 12', 'badge-slate',
+        row('📅','Schedule','Fri 3:30–4:30pm · every week','pip-slate') +
+        row('🖌️','Current project','Spring mural · underway','pip-sage') +
+        row('🛒','Supplies needed','Poster board + markers','pip-gold', payBtn('Supplies','$25','Art supplies','🎨','ac-a1'))
+      )
+    : card('🎹 Piano', 'Ms. Chen', 'badge-gold',
+        row('🎵','Level','Grade 2 RCM · on track for June','pip-sage') +
+        row('📅','Recital','Sat Feb 21 2:30pm · Community Hall','pip-gold', payBtn('Lesson','$120','Piano lesson Feb','🎹','ac-p1')) +
+        row('🎼','Practice streak','6/7 days this week 🎉','pip-sage')
+      ) +
+      card('🏊 Swimming', 'Lincoln Aquatics', 'badge-slate',
+        row('🎯','Goal','50m freestyle by April','pip-slate') +
+        row('📅','Next class','Wednesday 4:00pm','pip-sage', payBtn('Fee','$85','Monthly swim','🏊','ac-sw1')) +
+        row('📈','Progress','55% toward 50m target','pip-slate')
+      )
+  ) + `</div>`;
+}
+
+// ─── CALENDAR ──────────────────────────────
+function renderCal(sub) {
+  const el = document.getElementById('calBody'); if(!el) return;
+  if (sub !== 'week') { el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--ink3)">Coming soon — ${sub} view</div>`; return; }
+  const days = [
+    {d:'Mon 16',evts:[]},
+    {d:'Tue 17',evts:[{t:'🎹 Piano',c:'gold'}]},
+    {d:'Wed 18',evts:[{t:'⚽ Practice',c:'gold'},{t:'🏊 Swim',c:'slate'}]},
+    {d:'Thu 19',evts:[]},
+    {d:'Fri 20',evts:[{t:'🎨 Art Club',c:'gold'},{t:'🎹 Drop-off',c:'slate'},{t:'⚠️ Soccer $95',c:'blush'}],today:true},
+    {d:'Sat 21',evts:[{t:'⚽ Playoff 1:30',c:'blush'},{t:'🎹 Recital 2:30',c:'blush'}]},
+    {d:'Sun 22',evts:[{t:'👵 Grandma 5pm',c:'sage'}]},
+  ];
+  el.innerHTML = `<div class="cal-grid">` + days.map(day => `
+    <div class="cal-day${day.today?' today':''}">
+      <div class="cal-day-label">${day.d}</div>
+      ${day.evts.map(e=>`<div class="cal-evt cevt-${e.c}">${e.t}</div>`).join('')}
+      ${day.today && !day.evts.find(e=>e.t.includes('$95')) ? '' : ''}
+    </div>`).join('') + `</div>` +
+  `<div style="margin-top:12px">` + card('📅 Upcoming School Events', 'Feb–Mar', 'badge-slate',
+    row('📋','Parent-Teacher Night','Thu Mar 5 · 6:00pm · Lincoln Elementary','pip-slate') +
+    row('🌸','Spring Break','Mon Mar 17–Fri Mar 21 · 5 days','pip-sage') +
+    row('🔬','Science Fair','Mon Feb 23 · Ava submitting','pip-gold')
+  ) + `</div>`;
+}
+
+// ─── GOALS ─────────────────────────────────
+function renderGoals() {
+  const el = document.getElementById('goalsBody'); if(!el) return;
+  const {goalKid:kid, goalSub:sub} = S;
+  if (kid === 'all') { el.innerHTML = renderAllGoals(); return; }
+  const isAva = kid === 'ava';
+  const goals = {
+    ava: {
+      academic:  [['📖 Reading — 25 books/semester','60%','pf-sage'],['➗ Math fluency — Times tables','75%','pf-slate'],['🔬 Science projects','40%','pf-gold'],['✍️ Writing journal','55%','pf-blush']],
+      character: [['💛 Kindness journal','20%','pf-gold'],['🤝 Peer helper program','60%','pf-sage'],['💪 Resilience check-ins','70%','pf-slate'],['🎤 Public speaking','45%','pf-blush']],
+      physical:  [['⚽ Season scoring goals','65%','pf-gold'],['🏃 30 min outdoor/day','80%','pf-sage'],['🧘 Daily mindfulness','30%','pf-slate']],
+      family:    null,
+    },
+    liam: {
+      academic:  [['📖 Chapter books independently','40%','pf-sage'],['🔢 Number bonds mastery','70%','pf-slate'],['✏️ Consistent handwriting','65%','pf-gold']],
+      character: [['🌱 Daily chores responsibility','55%','pf-sage'],['❤️ Feelings journal','40%','pf-blush'],['💪 Confidence — show & tell','80%','pf-slate']],
+      physical:  [['🎹 Piano — Grade 2 RCM by June','65%','pf-gold'],['🏊 50m freestyle by April','55%','pf-slate'],['🥦 5 vegetables/week','35%','pf-sage']],
+      family:    null,
+    }
+  };
+  const list = goals[kid][sub] || (sub==='family' ? null : []);
+  if (sub === 'family') { el.innerHTML = renderFamilyGoals(); return; }
+  el.innerHTML = card(
+    `${isAva?'🧒 Ava':'👦 Liam'} · ${sub[0].toUpperCase()+sub.slice(1)} Goals`,
+    `${list.length} goals`, 'badge-gold',
+    list.map(g => prog(g[0],g[1],g[2])).join('')
+  );
+}
+
+function renderAllGoals() {
+  return `<div class="card-grid">` +
+    card("🧒 Ava's Goals", '4 active', 'badge-gold',
+      prog('📖 Reading streak','60%','pf-sage') +
+      prog('➗ Math fluency','75%','pf-slate') +
+      prog('💛 Kindness journal','20%','pf-gold') +
+      prog('⚽ Soccer goals','65%','pf-blush')
+    ) +
+    card("👦 Liam's Goals", '3 active', 'badge-slate',
+      prog('🎹 Piano Grade 2','65%','pf-gold') +
+      prog('🏊 50m freestyle','55%','pf-slate') +
+      prog('🔢 Number bonds','70%','pf-sage')
+    ) + `</div>` + renderFamilyGoals();
+}
+
+function renderFamilyGoals() {
+  return card('👨‍👩‍👧‍👦 Family Goals', 'Together', 'badge-sage',
+    prog('🍽️ Family dinners 4×/week','70%','pf-sage') +
+    prog('📵 Screen-free time 1hr/day','50%','pf-gold') +
+    prog('🌳 Weekend outdoor adventures','60%','pf-slate') +
+    prog('📚 Family reading night weekly','45%','pf-blush')
+  );
+}
+
+// ─── PAYMENTS ──────────────────────────────
+function renderPayments(sub) {
+  const el = document.getElementById('paymentsBody'); if(!el) return;
+  if (sub === 'history') {
+    el.innerHTML = card('✅ Paid This Month', 'Feb 2026', 'badge-sage',
+      row('⚽','Soccer Fall Season','$85 · Paid Feb 1 ✅','pip-sage') +
+      row('🎹','Piano lesson Jan','$120 · Paid Jan 28 ✅','pip-sage') +
+      row('🏊','Swim class Jan','$85 · Paid Jan 30 ✅','pip-sage') +
+      row('🏫','School supplies','$45 · Paid Jan 15 ✅','pip-sage')
+    ); return;
+  }
+  if (sub === 'budget') {
+    el.innerHTML = card('💰 Monthly Budget', 'Feb 2026', 'badge-gold',
+      prog('Activities budget ($400/mo)','75%','pf-gold') +
+      prog('School expenses ($150/mo)','30%','pf-slate') +
+      prog('Health/medical ($200/mo)','15%','pf-sage') +
+      prog('Extracurricular ($300/mo)','80%','pf-blush')
+    ); return;
+  }
+  // pending
+  el.innerHTML =
+    `<div class="alert-card">🔴 <strong>Soccer signup closes TODAY at 5:00pm</strong> — $95 required to register Ava for Spring season. ${payBtn('Pay $95 now','$95','Ava Spring Soccer · Lincoln Youth Soccer','⚽','pp-s0')} </div>` +
+    card('🔴 Due Today', '$95', 'badge-blush',
+      row('⚽','Ava Spring Soccer Signup','Lincoln Youth Soccer · Closes 5pm TODAY','pip-blush', payBtn('Pay $95','$95','Ava Spring Soccer Signup · Lincoln Youth Soccer','⚽','pp-s1'))
+    ) +
+    card('🟡 Due This Month', '$205', 'badge-gold',
+      row('🎹','Liam Piano Lesson — Ms. Chen','$120 · Due Feb 28','pip-gold', payBtn('Pay $120','$120','Piano lesson · Ms. Chen Feb','🎹','pp-p1')) +
+      row('🏊','Swim Class Monthly Fee','$85 · Due Mar 1','pip-gold', payBtn('Pay $85','$85','Monthly swim · Lincoln Aquatics','🏊','pp-sw1'))
+    ) +
+    card('🟢 Upcoming', '$50', 'badge-slate',
+      row('🎨','Art supplies — Ava class','$25 · Due Mar 1','pip-slate', payBtn('Pay $25','$25','Art supplies · 4th Grade class','🎨','pp-a1')) +
+      row('📸','School photo package','$25 · Due Mar 15','pip-slate', payBtn('Pay $25','$25','School photo package','📸','pp-ph1'))
+    ) +
+    `<div class="tip-card">💡 <strong>BigBird tip:</strong> Pay Soccer + Piano + Swim together now and clear $300 in one go. ${payBtn('Pay All $300','$300','Batch: Soccer $95 + Piano $120 + Swim $85','💳','pp-all')} </div>`;
+}
+
+// ─── HEALTH ────────────────────────────────
+function renderHealth(sub) {
+  const el = document.getElementById('healthBody'); if(!el) return;
+  if (sub === 'medications') {
+    el.innerHTML = `<div class="card-grid">` +
+      card('🧒 Ava · Medications', 'Active', 'badge-sage',
+        row('🥜','EpiPen (Nut Allergy)','In backpack + school nurse office ✅','pip-sage') +
+        row('💊','Daily Multivitamin','Morning · on track ✅','pip-sage')
+      ) +
+      card('👦 Liam · Medications', 'Active', 'badge-gold',
+        row('🌬️','Asthma Inhaler','Backpack + nurse office ✅','pip-sage') +
+        row('💊','Vitamin D supplement','3/7 days this week · needs improvement','pip-gold') +
+        row('💊','Allergy medication','Seasonal · April–June','pip-slate')
+      ) + `</div>`; return;
+  }
+  if (sub === 'appointments') {
+    el.innerHTML = card('📋 Appointments', 'Feb–May 2026', 'badge-gold',
+      row('🏥','Liam · Pediatric checkup — OVERDUE','Tue Feb 24 10am · Dr. Patel available','pip-blush', `<button class="book-btn" onclick="handleBooking()">📅 Book now</button>`) +
+      row('🦷','Ava · Dental cleaning','Fri Mar 7 9am · Dr. Kim · confirmed','pip-sage') +
+      row('👁️','Ava · Vision screening','March · school-based','pip-slate') +
+      row('🏥','Ava · Annual physical','Due May 2026','pip-slate')
+    ); return;
+  }
+  // overview
+  el.innerHTML = `<div class="card-grid">` +
+    card('🧒 Ava · Health', 'Good', 'badge-sage',
+      row('🥜','Nut Allergy','EpiPen in backpack + nurse ✅','pip-sage') +
+      row('💊','Daily Vitamins','On track ✅','pip-sage') +
+      row('😴','Sleep Avg','9.2 hrs/night this week ✅','pip-sage') +
+      row('🦷','Dental','Next: Mar 7 · Dr. Kim','pip-slate')
+    ) +
+    card('👦 Liam · Health', 'Checkup overdue', 'badge-blush',
+      row('🏥','6-Month Checkup','OVERDUE · Dr. Patel Tue 10am open','pip-blush', `<button class="book-btn" onclick="handleBooking()">📅 Book</button>`) +
+      row('🌬️','Asthma Inhaler','Backpack + nurse office ✅','pip-sage') +
+      row('📏','Height/Weight','Last: Sep 2024 · update at checkup','pip-gold') +
+      row('💊','Vitamin D','3/7 days this week','pip-gold')
+    ) + `</div>` +
+  `<div class="alert-card">🏥 <strong>Action needed:</strong> Liam's 6-month checkup is overdue. Dr. Patel has Tuesday Feb 24 at 10:00am available. <button class="book-btn" onclick="handleBooking()">📅 Book appointment</button></div>`;
+}
+
+// ─── PAYMENT MODAL ─────────────────────────
+function openPay(title, amount, desc, emoji, id) {
+  S.currentPayId = id;
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mAmount').textContent = amount;
+  document.getElementById('mDesc').textContent = desc;
+  document.getElementById('mEmoji').textContent = emoji;
+  document.getElementById('mPayBtn').onclick = () => confirmPay(id, amount, title);
+  document.getElementById('payOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function confirmPay(id, amount, title) {
+  closePay();
+  const btn = document.getElementById(id);
+  if (btn) { btn.textContent = '✅ Paid'; btn.classList.add('paid'); btn.disabled = true; }
+  addBotMsg(`✅ **Payment confirmed!**\n${title} — ${amount} charged to Visa ×4821.\nConfirmation sent to priya@sharma.com 🎉`);
+}
+
+function closePay() {
+  document.getElementById('payOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleBooking() {
+  addBotMsg('📅 **Booking Liam\'s checkup with Dr. Patel…**\n\n✅ Confirmed: Tuesday Feb 24 at 10:00am\nDr. Patel · Lincoln Pediatrics · (555) 234-5678\n\nCalendar invites sent to Priya & Raj. Reminder set for Monday night.');
+}
+
+function triggerNotif() {
+  document.getElementById('notifPip').style.display = 'none';
+  addBotMsg('🔔 **Update from Ms. Chen:** Piano recital start time moved to 2:30pm (was 2:00pm). Saturday conflict slightly easier — Soccer ends ~3:00pm, recital at 2:30pm still overlaps but Raj can do recital while Priya does soccer. Calendars updated.');
+}
+
+// ─── CHAT ──────────────────────────────────
+const FAMILY_CONTEXT = `You are BigBird, an AI family assistant for the Sharma family.
+Family: Priya (mom) and Raj (dad) are the parents. Kids: Ava (age 9, 4th grade; activities: soccer, art club; allergy: nuts; Science Fair project due Monday, 40% complete, board not started) and Liam (age 6, 1st grade; activities: piano, swim; condition: asthma with inhaler).
+Today is Friday February 20, 2026.
+URGENT TODAY: Ava's spring soccer signup closes at 5:00pm — $95 fee due immediately.
+Saturday conflict: Ava's soccer playoff at 1:30pm vs Liam's piano recital at 2:30pm — need split parent plan.
+Liam's 6-month checkup is overdue; Dr. Patel has Tue Feb 24 at 10am available.
+Pending payments: Soccer $95 (due today!), Piano lesson $120 (due Feb 28), Swim $85 (due Mar 1), Art supplies $25 (due Mar 1).
+Be warm, concise, practical, and proactive. Use minimal emoji. Give actionable advice.`;
+
+function getBriefing() {
+  const who = S.parent === 'mom' ? 'Priya' : 'Raj';
+  if (S.parent === 'dad') return `☀️ **Good morning, Raj!**\n\nYour priorities today:\n🎹 Drop Liam at piano — 3:00pm\n🏥 Book Liam's overdue checkup with Dr. Patel\n⚠️ Saturday: Priya will cover Ava's soccer, you cover recital\n\nAsk me anything about the family.`;
+  return `☀️ **Good morning, Priya!**\n\n🔴 Soccer signup closes **TODAY 5pm** — $95 due\n⚠️ Saturday conflict: Soccer 1:30 vs Recital 2:30\n📚 Ava's Science Fair board not started (due Mon)\n🏥 Liam checkup overdue — Tue 10am open\n\nTap a quick action or ask me anything.`;
+}
+
+async function callClaude(text) {
+  S.chatHistory.push({ role:'user', content:text });
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': S.apiKey,
+      'anthropic-version':'2023-06-01',
+    },
+    body:JSON.stringify({
+      model:'claude-haiku-4-5-20251001',
+      max_tokens:500,
+      system: FAMILY_CONTEXT + `\nCurrent parent view: ${S.parent === 'mom' ? 'Priya' : 'Raj'}.`,
+      messages: S.chatHistory,
+    })
+  });
+  if (!r.ok) throw new Error(`API ${r.status}`);
+  const d = await r.json();
+  const reply = d.content[0].text;
+  S.chatHistory.push({ role:'assistant', content:reply });
+  return reply;
+}
+
+const FALLBACKS = {
+  week:     `📅 **This week:**\nFri: Art Club + Piano + ⚠️ Soccer signup 5pm\nSat: Soccer Playoff 1:30 vs Piano Recital 2:30 (conflict!)\nSun: Grandma's dinner 5pm\nMon: Ava Science Fair due · Liam Swim 4pm\nTue: Liam checkup slot open 10am`,
+  homework: `📚 **Ava's homework status:**\n✅ Reading log: 5/5 days (new streak!)\n🟡 Science Fair: 40% done — board not started, due Monday\n❌ Social Studies Ch.4: not logged yet\n✅ Math worksheet: complete\n\n**Suggestion:** Spend 1.5hrs on the board Saturday night.`,
+  checkup:  `🏥 **Dr. Patel openings for Liam:**\n• **Tue Feb 24 — 10:00am** ⭐ recommended\n• Wed Feb 25 — 2:30pm\n• Fri Feb 27 — 9:00am\n\nTue 10am works for both your calendars. Want me to book it?`,
+  conflict: `⚠️ **Saturday conflict:**\n⚽ Ava Soccer Playoff: 1:30pm (Riverside Field)\n🎹 Liam Piano Recital: 2:30pm (Community Hall)\n\n💡 **Suggested split:**\n👩 Priya → Ava's soccer\n👨 Raj → Liam's recital`,
+  payments: `💳 **Outstanding fees:**\n🔴 Soccer: $95 — due TODAY 5pm\n🟡 Piano: $120 — due Feb 28\n🟡 Swim: $85 — due Mar 1\n🟢 Art supplies: $25 — due Mar 1\n\n**Total: $325.** Pay soccer now before 5pm!`,
+};
+
+function getFallback(text) {
+  const t = text.toLowerCase();
+  if (t.match(/week|schedule|plan/)) return FALLBACKS.week;
+  if (t.match(/homework|science fair|school|study/)) return FALLBACKS.homework;
+  if (t.match(/checkup|doctor|appointment|liam.*health/)) return FALLBACKS.checkup;
+  if (t.match(/conflict|saturday|recital|soccer.*time|time.*soccer/)) return FALLBACKS.conflict;
+  if (t.match(/pay|fee|money|\$|cost|payment/)) return FALLBACKS.payments;
+  return `I'm BigBird — your family assistant! You can ask me about:\n📅 Schedules & conflicts\n📚 Homework & school\n💳 Payments & fees\n🏥 Health & appointments\n\nWhat would you like to know?`;
+}
+
+function sendChip(el) { doSendText(el.textContent.replace(/^[\S]+ /,'')); }
+
+function doSend() {
+  const inp = document.getElementById('chatInput');
+  const t = inp.value.trim(); if(!t) return;
+  inp.value = ''; doSendText(t);
+}
+
+async function doSendText(text) {
+  addUserMsg(text);
+  const typingEl = addTyping();
+  try {
+    await new Promise(r => setTimeout(r, S.apiKey ? 200 : 500 + Math.random()*400));
+    const reply = S.apiKey ? await callClaude(text) : getFallback(text);
+    typingEl.remove();
+    addBotMsg(reply);
+  } catch(e) {
+    typingEl.remove();
+    addBotMsg(`⚠️ Claude API error: ${e.message}. Check your API key above, or use the demo mode for preset responses.`);
+  }
+}
+
+function addBotMsg(text) {
+  const el = createMsg('bird', text, 'av-bird', '🐦', 'bird-bub'); 
+  appendMsg(el);
+}
+function addUserMsg(text) {
+  const avCls = S.parent === 'mom' ? 'av-mom' : 'av-dad';
+  const avTxt = S.parent === 'mom' ? 'P' : 'R';
+  const el = createMsg('user', text, avCls, avTxt, 'user-bub');
+  appendMsg(el);
+}
+
+function createMsg(type, text, avCls, avTxt, bubCls) {
+  const html = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = `msg ${type === 'user' ? 'user-msg' : ''}`;
+  div.innerHTML = `<div class="msg-av ${avCls}">${avTxt}</div>
+    <div class="msg-inner">
+      <div class="bubble ${bubCls}">${html}</div>
+      <div class="msg-time">${time}</div>
+    </div>`;
+  return div;
+}
+
+function appendMsg(el) {
+  const wrap = document.getElementById('chatMsgs');
+  wrap.appendChild(el);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addTyping() {
+  const wrap = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `<div class="msg-av av-bird">🐦</div><div class="bubble bird-bub"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePay(); });
+</script>
+</body>
+</html>
